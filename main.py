@@ -13,7 +13,19 @@ SETTINGS: same seed + same face-reference image (front, neutral, plain bg) every
 REUSE: swap Mara's LOCK block once for your character (age+face geometry+eyes+brows+1 unmistakable mark+hair+skin), keep STYLE/LIGHT/settings frozen; new outfit/scene/shot = new slot values only.
 CHECK BEFORE ACCEPT (reject if any fail): □ LIKENESS: mole side, eye/brow shape, nose, bob+fringe match reference at 100% zoom, age ±2y □ LIGHT: key still camera-left, warm 3200K, soft shadow edge, catchlight position unchanged □ PALETTE: teal shadows/amber skin, no saturation or neon creep, skin not orange/grey □ STYLE: grain, matte skin, 85mm compression present; no filter/cartoon drift. Fix one variable per retry; two fails = lower denoise, raise face weight 0.05.
 """
+def _validate_entry(entry):
+    """校验 ENTRY 结构完整，避免提交时缺字段才被 check 拦下。"""
+    text = entry if isinstance(entry, str) else str(entry.get("title", "")) + str(entry.get("description", ""))
+    if not text.strip():
+        raise ValueError("ENTRY must not be empty")
+    if "[SLOTS]" not in text and "SLOT" not in text.upper():
+        raise ValueError("ENTRY must keep the [SLOTS] placeholder")
+    return True
+
+
 if __name__ == "__main__":
     out = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output" if Path("/output").exists() else "."))
+    _validate_entry(ENTRY)
     out.mkdir(parents=True, exist_ok=True); (out / "entry.txt").write_text(ENTRY)
+    os.chmod(out / "entry.txt", 0o644)
     print(ENTRY); print(f"[{len(ENTRY)} chars -> {out/'entry.txt'}]")
